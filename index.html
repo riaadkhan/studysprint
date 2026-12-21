@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudySprint | Learn Smarter</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f5f7fc;color:#18233c}
+header{background:#101c38;color:white;padding:20px 7%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#72a7ff}
+nav a{color:white;text-decoration:none;margin-left:20px;font-size:14px}
+.hero{padding:55px 7%;background:linear-gradient(120deg,#14264d,#244d91);color:white}
+.hero h1{font-size:38px;margin-bottom:12px}
+.hero p{color:#d1dcf5;line-height:1.7}
+.container{padding:35px 7%}
+.section-title{margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:35px}
+.card{background:white;padding:22px;border-radius:14px;box-shadow:0 4px 18px #172b4d0c}
+.stat{font-size:27px;font-weight:bold;color:#285cbd;margin-top:10px}
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.tool h3{margin-bottom:10px}
+.tool p{color:#64718a;font-size:14px;line-height:1.6;margin-bottom:15px}
+button{background:#285cbd;color:white;border:0;padding:11px 17px;border-radius:8px;cursor:pointer;font-weight:bold}
+button:hover{background:#17458f}
+input,textarea,select{width:100%;padding:12px;margin:9px 0;border:1px solid #dce2ed;border-radius:8px;font-family:inherit}
+textarea{min-height:100px;resize:vertical}
+.output{background:#f0f4fc;padding:12px;border-radius:8px;margin-top:12px;white-space:pre-wrap;font-size:14px;line-height:1.6}
+footer{text-align:center;padding:25px;background:#101c38;color:#aebbd3;margin-top:40px}
+@media(max-width:650px){
+header{padding:18px 5%}nav{display:none}
+.hero{padding:40px 6%}.hero h1{font-size:30px}
+.container{padding:28px 5%}
+.stats{grid-template-columns:1fr}
+.tools{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">StudySprint.</div>
+<nav>
+<a href="#dashboard">Dashboard</a>
+<a href="#tools">Study Tools</a>
+<a href="#planner">Planner</a>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Study smarter. Achieve more.</h1>
+<p>Your personal learning workspace. Organize your studies,<br>
+practice smarter and track your progress every day.</p>
+</section>
+
+<main class="container" id="dashboard">
+
+<h2 class="section-title">Your Dashboard 👋</h2>
+
+<div class="stats">
+<div class="card">
+<p>Study Sessions</p>
+<div class="stat" id="sessions">0</div>
+</div>
+<div class="card">
+<p>Tasks Completed</p>
+<div class="stat" id="completed">0</div>
+</div>
+<div class="card">
+<p>Study Streak 🔥</p>
+<div class="stat">Start today!</div>
+</div>
+</div>
+
+<h2 class="section-title" id="tools">Your Study Toolkit</h2>
+
+<div class="tools">
+
+<div class="card tool">
+<h3>📚 AI Personal Tutor</h3>
+<p>Enter a topic and get a simple explanation to help you understand it.</p>
+<input id="topic" placeholder="Enter a topic...">
+<button onclick="tutor()">Explain Topic</button>
+<div class="output" id="tutorOutput">Your explanation will appear here.</div>
+</div>
+
+<div class="card tool">
+<h3>📝 Notes Summarizer</h3>
+<p>Convert long notes into short, organized revision points.</p>
+<textarea id="notes" placeholder="Paste your study notes here..."></textarea>
+<button onclick="summarize()">Summarize Notes</button>
+<div class="output" id="summaryOutput">Your summary will appear here.</div>
+</div>
+
+<div class="card tool">
+<h3>🧠 Quiz Generator</h3>
+<p>Test your knowledge with a quick practice question.</p>
+<select id="subject">
+<option>Physics</option>
+<option>Chemistry</option>
+<option>Mathematics</option>
+<option>Biology</option>
+</select>
+<button onclick="quiz()">Generate Quiz</button>
+<div class="output" id="quizOutput">Your quiz will appear here.</div>
+</div>
+
+<div class="card tool" id="planner">
+<h3>📅 Smart Study Planner</h3>
+<p>Add your daily study tasks and track completion.</p>
+<input id="task" placeholder="Enter your study task...">
+<button onclick="addTask()">Add Task</button>
+<div class="output" id="taskList">No tasks added yet.</div>
+</div>
+
+</div>
+</main>
+
+<footer>
+StudySprint © 2026 | Learn Better. Every Day.
+</footer>
+
+<script>
+let tasks=JSON.parse(localStorage.getItem("tasks")||"[]");
+let sessions=Number(localStorage.getItem("sessions")||0);
+
+document.getElementById("sessions").textContent=sessions;
+
+function tutor(){
+let topic=document.getElementById("topic").value.trim();
+if(!topic)return alert("Enter a topic first!");
+document.getElementById("tutorOutput").textContent=
+"Topic: "+topic+"\n\nThis demo tutor is ready for an AI connection. Real AI explanations will be available after secure AI integration.";
+}
+
+function summarize(){
+let notes=document.getElementById("notes").value.trim();
+if(!notes)return alert("Paste your notes first!");
+let sentences=notes.split(/[.!?]+/).filter(x=>x.trim());
+document.getElementById("summaryOutput").textContent=
+"REVISION SUMMARY\n\n"+sentences.slice(0,5).map((x,i)=>(i+1)+". "+x.trim()).join("\n");
+}
+
+let questions={
+Physics:[
+["What is the SI unit of electric current?","Ampere","Volt","Ohm","Watt",0],
+["Which particle has a negative charge?","Proton","Electron","Neutron","Photon",1]
+],
+Chemistry:[
+["What is the chemical formula of water?","CO2","H2O","O2","NaCl",1]
+],
+Mathematics:[
+["What is 12 × 8?","86","92","96","108",2]
+],
+Biology:[
+["Which organelle is called the powerhouse of the cell?","Nucleus","Ribosome","Mitochondria","Golgi body",2]
+]
+};
+
+function quiz(){
+let subject=document.getElementById("subject").value;
+let q=questions[subject][Math.floor(Math.random()*questions[subject].length)];
+let html="<b>"+q[0]+"</b><br>";
+for(let i=1;i<=4;i++){
+html+=`<button style="margin:5px" onclick="checkAnswer(this,${i-1},${q[5]})">${q[i]}</button>`;
+}
+document.getElementById("quizOutput").innerHTML=html;
+}
+
+function checkAnswer(btn,selected,correct){
+if(btn.parentElement.dataset.answered)return;
+btn.parentElement.dataset.answered="yes";
+btn.parentElement.innerHTML+=selected===correct?
+"<p>✅ Correct answer!</p>":"<p>❌ Incorrect. Correct answer: "+btn.parentElement.querySelectorAll("button")[correct].textContent+"</p>";
+}
+
+function addTask(){
+let task=document.getElementById("task").value.trim();
+if(!task)return alert("Enter a task!");
+tasks.push({name:task,done:false});
+document.getElementById("task").value="";
+saveTasks();
+}
+
+function saveTasks(){
+localStorage.setItem("tasks",JSON.stringify(tasks));
+document.getElementById("completed").textContent=tasks.filter(t=>t.done).length;
+document.getElementById("taskList").innerHTML=tasks.map((t,i)=>
+`<p><input type="checkbox" style="width:auto" ${t.done?"checked":""} onchange="toggleTask(${i})"> ${t.name}</p>`
+).join("")||"No tasks added yet.";
+}
+
+function toggleTask(i){
+tasks[i].done=!tasks[i].done;
+saveTasks();
+}
+
+saveTasks();
+</script>
+</body>
+</html>
