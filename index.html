@@ -86,6 +86,7 @@ margin-top:8px;
 }
 
 button:hover{background:#5047e5}
+button:disabled{opacity:.6;cursor:wait}
 
 .output{
 margin-top:18px;
@@ -106,6 +107,50 @@ margin:12px 0;
 
 .task-row input{width:auto;margin:0}
 
+.tool-wide{grid-column:1/-1}
+
+.plan-fields{
+display:grid;
+grid-template-columns:2fr 1fr 1fr 1fr;
+gap:12px;
+align-items:end;
+}
+
+.plan-fields label{font-size:14px;font-weight:600;color:#444}
+
+.plan-output{white-space:normal}
+
+.plan-output h4{font-size:18px;margin-bottom:12px}
+
+.plan-days{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+gap:12px;
+}
+
+.plan-day{
+background:white;
+border-radius:10px;
+padding:14px;
+}
+
+.plan-day strong{display:block;color:#635bff;margin-bottom:4px}
+.plan-day em{display:block;font-style:normal;font-weight:600;margin-bottom:8px}
+.plan-day ul{padding-left:18px;font-size:14px}
+.plan-day li{margin-bottom:4px}
+.plan-day li span{color:#777}
+
+.plan-tips{margin-top:14px;padding-left:18px}
+
+.secondary-btn{
+background:white;
+color:#635bff;
+border:1px solid #635bff;
+margin-top:14px;
+}
+
+.secondary-btn:hover{background:#f5f6ff}
+
 footer{
 text-align:center;
 padding:30px;
@@ -119,6 +164,8 @@ nav{display:none}
 .hero h1{font-size:32px}
 .container{padding:25px 5%}
 .stats,.tools{grid-template-columns:1fr}
+.plan-fields{grid-template-columns:1fr 1fr}
+.plan-fields .plan-goal{grid-column:1/-1}
 }
 </style></head><body><header>
 <div class="logo">StudySprint.</div>
@@ -171,6 +218,46 @@ nav{display:none}
 <input id="task" placeholder="Enter your study task...">
 <button onclick="addTask()">Add Task</button>
 <div class="output" id="taskList">No tasks added yet.</div>
+</div><div class="card tool tool-wide" id="aiPlanner">
+<h3>✨ AI Study Plan Generator</h3>
+<p>Tell StudySprint what you need to learn and how much time you have. Gemini builds a day-by-day plan you can send straight to your planner.</p>
+<div class="plan-fields">
+<div class="plan-goal">
+<label for="planGoal">Study goal</label>
+<input id="planGoal" maxlength="500" placeholder="e.g. Prepare for my Organic Chemistry exam on alkenes and alkynes">
+</div>
+<div>
+<label for="planDays">Days</label>
+<select id="planDays">
+<option value="1">1 day</option>
+<option value="3">3 days</option>
+<option value="5" selected>5 days</option>
+<option value="7">7 days</option>
+<option value="10">10 days</option>
+<option value="14">14 days</option>
+</select>
+</div>
+<div>
+<label for="planHours">Hours / day</label>
+<select id="planHours">
+<option value="1">1 hour</option>
+<option value="2" selected>2 hours</option>
+<option value="3">3 hours</option>
+<option value="4">4 hours</option>
+<option value="6">6 hours</option>
+</select>
+</div>
+<div>
+<label for="planLevel">Level</label>
+<select id="planLevel">
+<option value="beginner">Beginner</option>
+<option value="intermediate" selected>Intermediate</option>
+<option value="advanced">Advanced</option>
+</select>
+</div>
+</div>
+<button id="planBtn" onclick="generatePlan()">Generate Study Plan</button>
+<div class="output plan-output" id="planOutput" aria-live="polite">Your personalized study plan will appear here.</div>
 </div></div>
 </main><footer>
 StudySprint © 2026 | Learn Better. Every Day.
@@ -236,6 +323,93 @@ document.getElementById("sessions").textContent=sessions;
 output.textContent="Unable to connect to AI. Please try again.";
 console.error(error);
 }
+}
+
+let currentPlan=null;
+
+async function generatePlan(){
+
+const goal=document.getElementById("planGoal").value.trim();
+
+if(goal.length<3){
+alert("Describe what you want to study first!");
+return;
+}
+
+const output=document.getElementById("planOutput");
+const button=document.getElementById("planBtn");
+
+output.textContent="StudySprint AI is building your plan...";
+button.disabled=true;
+currentPlan=null;
+
+try{
+
+const response=await fetch("/api/plan",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+goal:goal,
+days:Number(document.getElementById("planDays").value),
+hours:Number(document.getElementById("planHours").value),
+level:document.getElementById("planLevel").value
+})
+});
+
+const data=await response.json();
+
+if(!response.ok){
+throw new Error(data.error||"AI request failed");
+}
+
+currentPlan=data.plan;
+renderPlan(currentPlan);
+
+sessions++;
+localStorage.setItem("sessions",sessions);
+document.getElementById("sessions").textContent=sessions;
+
+}catch(error){
+output.textContent=error.message||"Unable to connect to AI. Please try again.";
+console.error(error);
+}finally{
+button.disabled=false;
+}
+}
+
+function renderPlan(plan){
+
+const days=plan.days.map(d=>
+`<div class="plan-day">
+<strong>Day ${d.day}</strong>
+<em>${escapeHTML(d.focus)}</em>
+<ul>${d.tasks.map(t=>`<li>${escapeHTML(t.task)} <span>(${t.minutes} min)</span></li>`).join("")}</ul>
+</div>`
+).join("");
+
+const tips=plan.tips.length
+?`<ul class="plan-tips">${plan.tips.map(t=>`<li>${escapeHTML(t)}</li>`).join("")}</ul>`
+:"";
+
+document.getElementById("planOutput").innerHTML=
+`<h4>${escapeHTML(plan.title)}</h4>
+<div class="plan-days">${days}</div>
+${tips}
+<button class="secondary-btn" onclick="addPlanToPlanner()">Add all tasks to planner</button>`;
+}
+
+function addPlanToPlanner(){
+
+if(!currentPlan) return;
+
+currentPlan.days.forEach(d=>{
+d.tasks.forEach(t=>{
+tasks.push({name:`Day ${d.day}: ${t.task} (${t.minutes} min)`,done:false});
+});
+});
+
+saveTasks();
+document.getElementById("planner").scrollIntoView({behavior:"smooth"});
 }
 
 function addTask(){
